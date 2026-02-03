@@ -299,12 +299,13 @@ func CreateContainer(ctx context.Context, createOptions *CreateOptions) (_ cow.C
 }
 
 func setCPUAffinityOnJobObject(ctx context.Context, spec *specs.Spec, computeSystemId string) error {
-	//
-	if spec.Windows.Resources == nil || spec.Windows.Resources.CPU == nil ||
-		spec.Windows.Resources.CPU.AffinityCPUs == nil {
-		log.G(ctx).Error("hcsshim::setCPUAffinityOnJobObject : AffinityCPUs is nil")
-		return nil
-	}
+	/*
+		if spec.Windows.Resources == nil || spec.Windows.Resources.CPU == nil ||
+			spec.Windows.Resources.CPU.AffinityCPUs == nil {
+			log.G(ctx).Error("hcsshim::setCPUAffinityOnJobObject : AffinityCPUs is nil")
+			return nil
+		}
+	*/
 
 	defaultJobObjectName := fmt.Sprintf(`\Container_%s`, computeSystemId)
 	fmt.Printf("default JO name %v", defaultJobObjectName)
@@ -326,17 +327,19 @@ func setCPUAffinityOnJobObject(ctx context.Context, spec *specs.Spec, computeSys
 	}
 	job, err := jobobject.Open(ctx, jobOptions)
 	if err != nil {
-		log.G(ctx).Error("hcsshim::setCPUAffinityOnJobObject : obobject.Open error")
+		log.G(ctx).Error("hcsshim::setCPUAffinityOnJobObject : jobobject.Open error: %v", err)
 		return err
 	}
 	defer job.Close()
 
 	info := make([]winapi.JOBOBJECT_CPU_GROUP_AFFINITY, len(spec.Windows.Resources.CPU.AffinityCPUs))
 
-	for i, cpu := range spec.Windows.Resources.CPU.AffinityCPUs {
-		info[i].CpuMask = cpu.CPUMask
+	for i, _ := range spec.Windows.Resources.CPU.AffinityCPUs {
+		// info[i].CpuMask = cpu.CPUMask
+		info[i].CpuMask = 1
 		//(uintptr)(unsafe.Pointer(&cpu.CPUMask))
-		info[i].CpuGroup = (uint16)(cpu.CPUGroup)
+		// info[i].CpuGroup = (uint16)(cpu.CPUGroup)
+		info[i].CpuGroup = (uint16)(0)
 		//info[i].Reserved = [3]uint32{0, 0, 0}
 	}
 
