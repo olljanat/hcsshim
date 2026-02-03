@@ -544,15 +544,13 @@ func isJobSilo(h windows.Handle) bool {
 
 func (job *JobObject) SetInformationJobObject(affinityCPUs []winapi.JOBOBJECT_CPU_GROUP_AFFINITY) error {
 	len := len(affinityCPUs)
-	sizeOfGroupAffinity := unsafe.Sizeof(winapi.JOBOBJECT_CPU_GROUP_AFFINITY{})
+	sizeOfGroupAffinity := unsafe.Sizeof(affinityCPUs[0])
 	_, err := windows.SetInformationJobObject(
 		job.handle,
 		winapi.JobObjectGroupInformationEx,
-		//uintptr(unsafe.Pointer(affinityCPUs)),
 		uintptr(unsafe.Pointer(&affinityCPUs[0])),
 		uint32(uintptr(len)*sizeOfGroupAffinity),
 	)
-
 	if err != nil {
 		return fmt.Errorf("failed to set CPU affinities: %w", err)
 	}
