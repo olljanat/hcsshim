@@ -332,16 +332,18 @@ func setCPUAffinityOnJobObject(ctx context.Context, spec *specs.Spec, computeSys
 	}
 	defer job.Close()
 
-	info := make([]winapi.JOBOBJECT_CPU_GROUP_AFFINITY, len(spec.Windows.Resources.CPU.AffinityCPUs))
+	// info := make([]winapi.JOBOBJECT_CPU_GROUP_AFFINITY, len(spec.Windows.Resources.CPU.AffinityCPUs))
+	info := make([]winapi.JOBOBJECT_CPU_GROUP_AFFINITY, 1)
 
-	for i, _ := range spec.Windows.Resources.CPU.AffinityCPUs {
-		// info[i].CpuMask = cpu.CPUMask
-		info[i].CpuMask = 1
-		//(uintptr)(unsafe.Pointer(&cpu.CPUMask))
-		// info[i].CpuGroup = (uint16)(cpu.CPUGroup)
-		info[i].CpuGroup = (uint16)(0)
-		//info[i].Reserved = [3]uint32{0, 0, 0}
-	}
+	i := 0
+	//for i, _ := range spec.Windows.Resources.CPU.AffinityCPUs {
+	// info[i].CpuMask = cpu.CPUMask
+	info[i].CpuMask = 1
+	//(uintptr)(unsafe.Pointer(&cpu.CPUMask))
+	// info[i].CpuGroup = (uint16)(cpu.CPUGroup)
+	info[i].CpuGroup = (uint16)(0)
+	//info[i].Reserved = [3]uint32{0, 0, 0}
+	//}
 
 	log.G(ctx).Error("hcsshim::setCPUAffinityOnJobObject : calling SetInformationJobObject")
 	err = job.SetInformationJobObject(info)
