@@ -271,7 +271,7 @@ func CreateContainer(ctx context.Context, createOptions *CreateOptions) (_ cow.C
 		}
 	}
 
-	log.G(ctx).Debug("hcsshim::CreateContainer creating compute system")
+	log.G(ctx).Error("hcsshim::CreateContainer creating compute system")
 	if gcsDocument != nil {
 		c, err := coi.HostingSystem.CreateContainer(ctx, coi.actualID, gcsDocument)
 		if err != nil {
@@ -287,12 +287,13 @@ func CreateContainer(ctx context.Context, createOptions *CreateOptions) (_ cow.C
 
 	// if container is process isolated, check if affinityCPUs has been set in createOptions.
 	// If yes, set information on the job object created for this container
-	if coi.HostingSystem != nil && coi.Spec.Windows != nil {
-		err = setCPUAffinityOnJobObject(ctx, coi.Spec, system.ID())
-		if err != nil {
-			return nil, r, err
-		}
+	// if coi.HostingSystem != nil && coi.Spec.Windows != nil {
+	log.G(ctx).Error("hcsshim::setCPUAffinityOnJobObject")
+	err = setCPUAffinityOnJobObject(ctx, coi.Spec, system.ID())
+	if err != nil {
+		return nil, r, err
 	}
+	// }
 
 	return system, r, nil
 }
@@ -301,11 +302,13 @@ func setCPUAffinityOnJobObject(ctx context.Context, spec *specs.Spec, computeSys
 	//
 	if spec.Windows.Resources == nil || spec.Windows.Resources.CPU == nil ||
 		spec.Windows.Resources.CPU.AffinityCPUs == nil {
+		log.G(ctx).Error("hcsshim::setCPUAffinityOnJobObject : AffinityCPUs is nil")
 		return nil
 	}
 
 	defaultJobObjectName := fmt.Sprintf(`\Container_%s`, computeSystemId)
 	fmt.Printf("default JO name %v", defaultJobObjectName)
+	log.G(ctx).Errorf("hcsshim::setCPUAffinityOnJobObject : default JO name %v", defaultJobObjectName)
 	/*
 		unicodeJobName, err := winapi.NewUnicodeString(defaultJobObjectName)
 		if err != nil {
@@ -323,6 +326,7 @@ func setCPUAffinityOnJobObject(ctx context.Context, spec *specs.Spec, computeSys
 	}
 	job, err := jobobject.Open(ctx, jobOptions)
 	if err != nil {
+		log.G(ctx).Error("hcsshim::setCPUAffinityOnJobObject : obobject.Open error")
 		return err
 	}
 	defer job.Close()
@@ -336,7 +340,10 @@ func setCPUAffinityOnJobObject(ctx context.Context, spec *specs.Spec, computeSys
 		//info[i].Reserved = [3]uint32{0, 0, 0}
 	}
 
-	return job.SetInformationJobObject(info)
+	log.G(ctx).Error("hcsshim::setCPUAffinityOnJobObject : calling SetInformationJobObject")
+	err = job.SetInformationJobObject(info)
+	log.G(ctx).Errorf("hcsshim::setCPUAffinityOnJobObject : calling SetInformationJobObject result: %v", err)
+	return err
 	//return job.GetInformationJobObject()
 }
 
