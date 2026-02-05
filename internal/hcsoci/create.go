@@ -288,7 +288,7 @@ func CreateContainer(ctx context.Context, createOptions *CreateOptions) (_ cow.C
 	// if container is process isolated, check if affinityCPUs has been set in createOptions.
 	// If yes, set information on the job object created for this container
 	// if coi.HostingSystem != nil && coi.Spec.Windows != nil {
-	log.G(ctx).Error("hcsshim::setCPUAffinityOnJobObject")
+	log.G(ctx).Errorf("hcsshim::setCPUAffinityOnJobObject, HostingSystem is nil: %v , coi.Spec.Windows is nil: %v", coi.HostingSystem != nil, coi.Spec.Windows != nil)
 	err = setCPUAffinityOnJobObject(ctx, coi.Spec, system.ID())
 	if err != nil {
 		return nil, r, err
